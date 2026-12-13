@@ -1,795 +1,638 @@
 <!DOCTYPE html>
-<html lang="ja" class="dark">
+<html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>DARTS BULL MASTER - 練習用カウンター</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Orbitron (デジタル数字用) & Inter / Noto Sans JP -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@500;700;900&family=Orbitron:wght@600;700;900&display=swap" rel="stylesheet">
-    <!-- Font Awesome (アイコン用) -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DARTS BULL COUNTER</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #090b10;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
+      min-height: 100dvh;
+      user-select: none;
+    }
+    .app {
+      width: 100%;
+      max-width: 440px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
 
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
-                        digital: ['Orbitron', 'sans-serif'],
-                    },
-                    colors: {
-                        dartsBg: '#090b10',
-                        dartsCard: '#121620',
-                        neonRed: '#ff2a5f',
-                        neonBlue: '#00e5ff',
-                        neonGreen: '#00ff88',
-                        neonGold: '#ffd700',
-                    }
-                }
-            }
-        }
-    </script>
+    /* 上部：ヘッダー＆アワード */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #64748b;
+    }
+    .header-btns { display: flex; gap: 6px; }
+    .mini-btn {
+      background: #161b26;
+      border: 1px solid #283142;
+      color: #cbd5e1;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mini-btn:active { transform: scale(0.95); }
+    .awards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .award-card {
+      background: #11151f;
+      border: 1px solid #1e2636;
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+      transition: all 0.25s ease;
+    }
+    .award-name {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      margin-bottom: 2px;
+    }
+    .award-count {
+      font-size: 22px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+    .hat { color: #fbbf24; }
+    .low { color: #38bdf8; }
+    .nice { color: #34d399; }
+    .flash-hat { border-color: #fbbf24; box-shadow: 0 0 18px rgba(251, 191, 36, 0.45); transform: scale(1.04); }
+    .flash-low { border-color: #38bdf8; box-shadow: 0 0 18px rgba(56, 189, 248, 0.45); transform: scale(1.04); }
+    .flash-nice { border-color: #34d399; box-shadow: 0 0 18px rgba(52, 211, 153, 0.45); transform: scale(1.04); }
 
-    <style>
-        /* スマホでのダブルタップズーム防止・高さ100dvh固定 */
-        html, body {
-            height: 100dvh;
-            overflow: hidden;
-            touch-action: manipulation;
-            user-select: none;
-            -webkit-user-select: none;
-            background-color: #090b10;
-            color: #f8fafc;
-        }
+    /* 中央：メインスタッツパネル */
+    .center-panel {
+      background: radial-gradient(circle at top, #171e2e 0%, #0f131c 100%);
+      border: 1px solid #232c3d;
+      border-radius: 20px;
+      padding: 14px 14px 12px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
 
-        /* 背景の微細なグリッド＆ラジアルグラデーション */
-        .bg-darts-grid {
-            background-image: 
-                radial-gradient(circle at 50% 35%, rgba(0, 229, 255, 0.08) 0%, rgba(9, 11, 16, 0) 60%),
-                linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-            background-size: 100% 100%, 24px 24px, 24px 24px;
-        }
+    /* レーティング＆ランクバッジ */
+    .rating-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+    .flight-badge {
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+    }
+    .flight-SA { background: linear-gradient(135deg, #f59e0b, #b45309); border-color: #fbbf24; color: #fff; box-shadow: 0 0 12px rgba(245, 158, 11, 0.4); }
+    .flight-AA { background: linear-gradient(135deg, #e11d48, #9f1239); border-color: #fb7185; color: #fff; }
+    .flight-A  { background: linear-gradient(135deg, #ea580c, #9a3412); border-color: #fb923c; color: #fff; }
+    .flight-BB { background: linear-gradient(135deg, #2563eb, #1d4ed8); border-color: #60a5fa; color: #fff; }
+    .flight-B  { background: linear-gradient(135deg, #0284c7, #0369a1); border-color: #38bdf8; color: #fff; }
+    .flight-CC { background: linear-gradient(135deg, #059669, #047857); border-color: #34d399; color: #fff; }
+    .flight-C  { background: #1e293b; border-color: #475569; color: #cbd5e1; }
 
-        /* ネオングロー効果 */
-        .glow-red {
-            box-shadow: 0 0 15px rgba(255, 42, 95, 0.35), inset 0 0 12px rgba(255, 42, 95, 0.2);
-        }
-        .glow-blue {
-            box-shadow: 0 0 15px rgba(0, 229, 255, 0.35), inset 0 0 12px rgba(0, 229, 255, 0.2);
-        }
-        .glow-green {
-            box-shadow: 0 0 18px rgba(0, 255, 136, 0.4);
-        }
-        .glow-gold {
-            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5), inset 0 0 10px rgba(255, 215, 0, 0.25);
-        }
+    .rt-text {
+      font-size: 16px;
+      font-weight: 900;
+      color: #f8fafc;
+      letter-spacing: 0.5px;
+    }
 
-        .text-glow-blue {
-            text-shadow: 0 0 18px rgba(0, 229, 255, 0.6);
-        }
-        .text-glow-gold {
-            text-shadow: 0 0 15px rgba(255, 215, 0, 0.8);
-        }
+    /* メイン：Bull入った数 */
+    .main-count-box {
+      line-height: 1;
+    }
+    .main-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+    .main-value {
+      font-size: 62px;
+      font-weight: 900;
+      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-variant-numeric: tabular-nums;
+      display: inline-block;
+    }
+    .main-denom {
+      font-size: 20px;
+      font-weight: 800;
+      color: #64748b;
+      margin-left: 4px;
+    }
 
-        /* ボタン押下時のスプリングアニメーション */
-        .btn-press {
-            transition: transform 0.08s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s ease;
-        }
-        .btn-press:active {
-            transform: scale(0.95);
-            filter: brightness(1.2);
-        }
+    /* サブ指標（Bull率・CU目安・ラウンド） */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #0b0e15;
+      border: 1px solid #1c2433;
+      border-radius: 12px;
+      padding: 8px 4px;
+    }
+    .metric-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .metric-label {
+      font-size: 9px;
+      font-weight: 800;
+      color: #64748b;
+      letter-spacing: 0.5px;
+    }
+    .metric-val {
+      font-size: 15px;
+      font-weight: 900;
+      color: #e2e8f0;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .metric-val.highlight { color: #38bdf8; }
 
-        /* アワード達成時のバナーアニメーション */
-        @keyframes awardPop {
-            0% { transform: translate(-50%, -40%) scale(0.6); opacity: 0; }
-            20% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
-            30% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-            85% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-            100% { transform: translate(-50%, -60%) scale(0.9); opacity: 0; }
-        }
-        .animate-award {
-            animation: awardPop 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
+    /* 今ラウンドの3投スロット */
+    .dart-slots {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+    .slot {
+      width: 40px;
+      height: 8px;
+      border-radius: 99px;
+      background: #1e2536;
+      transition: all 0.2s;
+    }
+    .slot.dbull { background: #f43f5e; box-shadow: 0 0 10px #f43f5e; }
+    .slot.sbull { background: #3b82f6; box-shadow: 0 0 10px #3b82f6; }
 
-        /* リップルエフェクト用 */
-        .ripple {
-            position: absolute;
-            border-radius: 50%;
-            transform: scale(0);
-            animation: ripple-anim 0.5s linear;
-            background-color: rgba(255, 255, 255, 0.3);
-            pointer-events: none;
-        }
-        @keyframes ripple-anim {
-            to {
-                transform: scale(3.5);
-                opacity: 0;
-            }
-        }
-    </style>
+    /* 過去8ラウンドの履歴バー */
+    .history-box {
+      border-top: 1px solid #1c2433;
+      padding-top: 8px;
+    }
+    .history-title {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #64748b;
+      margin-bottom: 6px;
+      text-align: left;
+    }
+    .history-bars {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 5px;
+      align-items: end;
+      height: 46px;
+    }
+    .h-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      gap: 3px;
+    }
+    .h-bar-bg {
+      width: 100%;
+      height: 28px;
+      background: #131824;
+      border-radius: 5px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      border: 1px solid #1e2636;
+    }
+    .h-bar-fill {
+      width: 100%;
+      transition: height 0.25s ease;
+      border-radius: 3px;
+    }
+    .h-fill-0 { height: 0%; }
+    .h-fill-1 { height: 34%; background: #34d399; }
+    .h-fill-2 { height: 67%; background: #38bdf8; }
+    .h-fill-3 { height: 100%; background: #fbbf24; box-shadow: 0 0 8px rgba(251, 191, 36, 0.5); }
+    .h-num {
+      font-size: 10px;
+      font-weight: 800;
+      color: #94a3b8;
+      line-height: 1;
+    }
+    .h-empty { color: #334155; }
+
+    /* 下部：カウント操作＆ラウンド切替 */
+    .controls { display: flex; flex-direction: column; gap: 8px; }
+    .bull-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .bull-col { display: flex; flex-direction: column; gap: 6px; }
+    .plus-btn {
+      border: none;
+      border-radius: 16px;
+      padding: 15px 10px;
+      color: #fff;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: transform 0.1s;
+    }
+    .plus-btn:active { transform: scale(0.96); }
+    .dbull-btn {
+      background: linear-gradient(145deg, #e11d48, #9f1239);
+      box-shadow: 0 6px 20px rgba(225, 29, 72, 0.35);
+    }
+    .sbull-btn {
+      background: linear-gradient(145deg, #2563eb, #1e40af);
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+    }
+    .btn-title { font-size: 17px; letter-spacing: 1px; }
+    .btn-sub { font-size: 11px; opacity: 0.85; }
+    .btn-round-num { font-size: 24px; margin-top: 2px; }
+    .minus-btn {
+      background: #161b26;
+      border: 1px solid #283142;
+      color: #94a3b8;
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .minus-btn:active { background: #1e2536; }
+    .next-btn {
+      background: linear-gradient(90deg, #10b981, #059669);
+      border: none;
+      border-radius: 16px;
+      padding: 16px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
+    }
+    .next-btn:active { transform: scale(0.98); }
+  </style>
 </head>
-<body class="bg-darts-grid flex flex-col justify-between p-3 sm:p-4 max-w-md mx-auto relative">
-
-    <!-- アワード達成時オーバーレイ演出 -->
-    <div id="awardOverlay" class="hidden fixed top-1/2 left-1/2 z-50 pointer-events-none w-11/12 max-w-sm text-center">
-        <div id="awardBanner" class="py-5 px-6 rounded-2xl border-2 backdrop-blur-md bg-slate-900/90 shadow-2xl">
-            <div id="awardSub" class="text-xs font-bold tracking-widest uppercase mb-1 text-slate-300">AWARD ACHIEVED</div>
-            <div id="awardTitle" class="font-digital text-3xl sm:text-4xl font-black tracking-wider">HAT TRICK!</div>
+<body>
+  <div class="app">
+    <!-- 上部：アワード表示 -->
+    <div>
+      <div class="header">
+        <div class="title">BULL PRACTICE</div>
+        <div class="header-btns">
+          <button class="mini-btn" id="soundBtn" onclick="toggleSound()">🔊 ON</button>
+          <button class="mini-btn" onclick="undoRound()">↩ 戻す</button>
+          <button class="mini-btn" onclick="resetAll()">リセット</button>
         </div>
+      </div>
+      <div class="awards">
+        <div class="award-card hat" id="cardHat">
+          <div class="award-name">HAT TRICK</div>
+          <div class="award-count" id="hatCount">0</div>
+        </div>
+        <div class="award-card low" id="cardLow">
+          <div class="award-name">LOW TON</div>
+          <div class="award-count" id="lowCount">0</div>
+        </div>
+        <div class="award-card nice" id="cardNice">
+          <div class="award-name">NICE ONE</div>
+          <div class="award-count" id="niceCount">0</div>
+        </div>
+      </div>
     </div>
 
-    <!-- カスタム確認モーダル (alert/confirmの代替) -->
-    <div id="resetModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-dartsCard border border-slate-700 rounded-2xl p-6 w-full max-w-xs shadow-2xl text-center">
-            <div class="w-12 h-12 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center mx-auto mb-3 text-xl">
-                <i class="fa-solid fa-rotate-left"></i>
-            </div>
-            <h3 class="text-lg font-bold text-white mb-1">データをリセットしますか？</h3>
-            <p class="text-xs text-slate-400 mb-5">現在のラウンド数、確率、アワード記録がすべて0に戻ります。</p>
-            <div class="grid grid-cols-2 gap-3">
-                <button id="cancelResetBtn" class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm transition">
-                    キャンセル
-                </button>
-                <button id="confirmResetBtn" class="py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm shadow-lg shadow-rose-600/30 transition">
-                    リセット実行
-                </button>
-            </div>
+    <!-- 中央：レーティング・Bull数・CU目安・過去8R履歴 -->
+    <div class="center-panel">
+      <div class="rating-row">
+        <span class="flight-badge flight-C" id="flightBadge">C FLIGHT</span>
+        <span class="rt-text" id="rtDisplay">Rt.1</span>
+      </div>
+
+      <div class="main-count-box">
+        <div class="main-label">TOTAL BULL HITS</div>
+        <div>
+          <span class="main-value" id="totalBull">0</span>
+          <span class="main-denom">/ <span id="totalDarts">3</span></span>
         </div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-item">
+          <span class="metric-label">BULL RATE</span>
+          <span class="metric-val" id="bullRate">0.0%</span>
+        </div>
+        <div class="metric-item">
+          <span class="metric-label">CU目安スコア</span>
+          <span class="metric-val highlight" id="cuEstimate">240</span>
+        </div>
+        <div class="metric-item">
+          <span class="metric-label">ROUND</span>
+          <span class="metric-val" id="roundNum">1</span>
+        </div>
+      </div>
+
+      <div class="dart-slots">
+        <div class="slot" id="slot0"></div>
+        <div class="slot" id="slot1"></div>
+        <div class="slot" id="slot2"></div>
+      </div>
+
+      <div class="history-box">
+        <div class="history-title">LAST 8 ROUNDS（過去8ラウンドのBull本数）</div>
+        <div class="history-bars" id="historyBars"></div>
+      </div>
     </div>
 
-    <!-- トースト通知 (Undoや保存通知用) -->
-    <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-40 bg-slate-800/95 border border-slate-600 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg opacity-0 transition-opacity duration-300 pointer-events-none">
-        1ラウンド前に戻しました
+    <!-- 下部：D-bull / S-bull / ラウンド切替 -->
+    <div class="controls">
+      <div class="bull-grid">
+        <div class="bull-col">
+          <button class="plus-btn dbull-btn" onclick="addBull('D')">
+            <span class="btn-title">D-BULL</span>
+            <span class="btn-sub">INNER (+1)</span>
+            <span class="btn-round-num" id="curD">0</span>
+          </button>
+          <button class="minus-btn" onclick="removeBull('D')">－ 1 修正</button>
+        </div>
+        <div class="bull-col">
+          <button class="plus-btn sbull-btn" onclick="addBull('S')">
+            <span class="btn-title">S-BULL</span>
+            <span class="btn-sub">OUTER (+1)</span>
+            <span class="btn-round-num" id="curS">0</span>
+          </button>
+          <button class="minus-btn" onclick="removeBull('S')">－ 1 修正</button>
+        </div>
+      </div>
+      <button class="next-btn" onclick="nextRound()">NEXT ROUND ▶</button>
     </div>
+  </div>
 
-    <!-- ==========================================
-         ヘッダー & 上部エリア：アワード回数表示
-    =========================================== -->
-    <header class="flex flex-col gap-2.5 shrink-0">
-        <!-- トップバー（タイトル & ユーティリティボタン） -->
-        <div class="flex items-center justify-between px-1">
-            <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-neonGreen animate-pulse"></span>
-                <h1 class="font-digital text-sm font-bold tracking-wider text-slate-300">BULL PRACTICE</h1>
-            </div>
-            <div class="flex items-center gap-2">
-                <!-- 1ラウンド戻る (Undo) -->
-                <button id="undoBtn" disabled class="px-2.5 py-1.5 rounded-lg bg-dartsCard border border-slate-800 text-slate-400 hover:text-white disabled:opacity-30 disabled:pointer-events-none text-xs font-bold flex items-center gap-1 transition" title="1ラウンド戻る">
-                    <i class="fa-solid fa-reply"></i>
-                    <span>戻す</span>
-                </button>
-                <!-- サウンドON/OFF -->
-                <button id="soundToggleBtn" class="w-8 h-8 rounded-lg bg-dartsCard border border-slate-800 text-neonBlue flex items-center justify-center text-xs transition" title="効果音切替">
-                    <i id="soundIcon" class="fa-solid fa-volume-high"></i>
-                </button>
-                <!-- リセットボタン -->
-                <button id="openResetBtn" class="w-8 h-8 rounded-lg bg-dartsCard border border-slate-800 text-slate-400 hover:text-rose-400 flex items-center justify-center text-xs transition" title="全リセット">
-                    <i class="fa-solid fa-trash-can"></i>
-                </button>
-            </div>
-        </div>
+  <script>
+    let state = {
+      round: 1,
+      curD: 0,
+      curS: 0,
+      pastD: 0,
+      pastS: 0,
+      hat: 0,
+      low: 0,
+      nice: 0,
+      sound: true,
+      recentRounds: [] // 過去のラウンドごとのBull数履歴
+    };
+    let historyStack = [];
 
-        <!-- アワード3種カード (HAT TRICK / LOW TON / NICE ONE) -->
-        <div class="grid grid-cols-3 gap-2">
-            <!-- HAT TRICK -->
-            <div id="cardHatTrick" class="bg-dartsCard border border-amber-500/30 rounded-xl p-2.5 flex flex-col items-center justify-center relative overflow-hidden transition-all duration-300">
-                <div class="text-[10px] font-digital font-bold tracking-wider text-amber-400 flex items-center gap-1">
-                    <i class="fa-solid fa-crown text-[9px]"></i> HAT TRICK
-                </div>
-                <div id="hatTrickCount" class="font-digital text-2xl sm:text-3xl font-black text-white mt-0.5">0</div>
-                <div class="text-[9px] text-slate-500 font-medium">3 BULLS</div>
-            </div>
+    const saved = localStorage.getItem('darts_bull_v3');
+    if (saved) {
+      try {
+        state = { ...state, ...JSON.parse(saved) };
+        if (!Array.isArray(state.recentRounds)) state.recentRounds = [];
+      } catch (e) {}
+    }
 
-            <!-- LOW TON -->
-            <div id="cardLowTon" class="bg-dartsCard border border-cyan-500/30 rounded-xl p-2.5 flex flex-col items-center justify-center relative overflow-hidden transition-all duration-300">
-                <div class="text-[10px] font-digital font-bold tracking-wider text-cyan-400 flex items-center gap-1">
-                    <i class="fa-solid fa-bolt text-[9px]"></i> LOW TON
-                </div>
-                <div id="lowTonCount" class="font-digital text-2xl sm:text-3xl font-black text-white mt-0.5">0</div>
-                <div class="text-[9px] text-slate-500 font-medium">2 BULLS</div>
-            </div>
+    // Bull率(%)からダーツライブ基準のレーティングとフライトランクを判定
+    function getRatingInfo(ratePercent) {
+      const table = [
+        { min: 65, rt: 18, flight: 'SA', cls: 'flight-SA' },
+        { min: 60, rt: 17, flight: 'SA', cls: 'flight-SA' },
+        { min: 55, rt: 16, flight: 'SA', cls: 'flight-SA' },
+        { min: 50, rt: 15, flight: 'AA', cls: 'flight-AA' },
+        { min: 45, rt: 14, flight: 'AA', cls: 'flight-AA' },
+        { min: 40, rt: 13, flight: 'AA', cls: 'flight-AA' },
+        { min: 36, rt: 12, flight: 'A',  cls: 'flight-A' },
+        { min: 32, rt: 11, flight: 'A',  cls: 'flight-A' },
+        { min: 28, rt: 10, flight: 'A',  cls: 'flight-A' },
+        { min: 24, rt: 9,  flight: 'BB', cls: 'flight-BB' },
+        { min: 21, rt: 8,  flight: 'BB', cls: 'flight-BB' },
+        { min: 18, rt: 7,  flight: 'B',  cls: 'flight-B' },
+        { min: 15, rt: 6,  flight: 'B',  cls: 'flight-B' },
+        { min: 12, rt: 5,  flight: 'CC', cls: 'flight-CC' },
+        { min: 9,  rt: 4,  flight: 'CC', cls: 'flight-CC' },
+        { min: 6,  rt: 3,  flight: 'C',  cls: 'flight-C' },
+        { min: 3,  rt: 2,  flight: 'C',  cls: 'flight-C' },
+        { min: 0,  rt: 1,  flight: 'C',  cls: 'flight-C' }
+      ];
+      for (const row of table) {
+        if (ratePercent >= row.min) return row;
+      }
+      return table[table.length - 1];
+    }
 
-            <!-- NICE ONE -->
-            <div id="cardNiceOne" class="bg-dartsCard border border-emerald-500/30 rounded-xl p-2.5 flex flex-col items-center justify-center relative overflow-hidden transition-all duration-300">
-                <div class="text-[10px] font-digital font-bold tracking-wider text-emerald-400 flex items-center gap-1">
-                    <i class="fa-solid fa-thumbs-up text-[9px]"></i> NICE ONE
-                </div>
-                <div id="niceOneCount" class="font-digital text-2xl sm:text-3xl font-black text-white mt-0.5">0</div>
-                <div class="text-[9px] text-slate-500 font-medium">1 BULL</div>
-            </div>
-        </div>
-    </header>
+    // Bull率からカウントアップ(24投)の目安スコアを算出
+    function estimateCountUp(rateRatio) {
+      // 24投のうち Bullに入る期待本数 = 24 * rateRatio (1本50点)
+      // Bullを外した投数 = 24 * (1 - rateRatio) (シングル帯平均: 初心者10点〜上級者15点程度で補間)
+      const expectedBulls = 24 * rateRatio;
+      const missDarts = 24 - expectedBulls;
+      const avgSingle = 10 + (rateRatio * 6);
+      return Math.round(expectedBulls * 50 + missDarts * avgSingle);
+    }
 
-    <!-- ==========================================
-         中央エリア：メインスタッツ（Bull確率 & ラウンド数）
-    =========================================== -->
-    <main class="flex-1 flex flex-col justify-center items-center my-2 relative">
-        <div class="w-full bg-dartsCard/80 backdrop-blur-md border border-slate-800/90 rounded-3xl p-4 sm:p-5 flex flex-col items-center justify-between shadow-2xl relative overflow-hidden">
-            
-            <!-- 上部：ラウンドバッジ -->
-            <div class="w-full flex items-center justify-between border-b border-slate-800/80 pb-2.5">
-                <div class="flex items-center gap-2">
-                    <span class="px-2.5 py-0.5 rounded-md bg-slate-800 text-slate-300 font-digital text-xs font-bold tracking-wider">ROUND</span>
-                    <span id="roundDisplay" class="font-digital text-2xl font-black text-white">1</span>
-                </div>
-                <div class="text-right">
-                    <span class="text-[11px] text-slate-400 block">TOTAL BULLS / DARTS</span>
-                    <span class="font-digital text-sm font-bold text-slate-200">
-                        <span id="totalBullsDisplay" class="text-neonGreen">0</span>
-                        <span class="text-slate-500 mx-0.5">/</span>
-                        <span id="totalDartsDisplay">3</span>
-                    </span>
-                </div>
-            </div>
+    function playTone(freq, duration, type = 'sine') {
+      if (!state.sound) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
 
-            <!-- 中央：Bull確率（超特大表示） -->
-            <div class="my-3 sm:my-4 text-center">
-                <div class="text-xs font-digital font-bold tracking-[0.2em] text-cyan-400/80 mb-1">BULL RATE</div>
-                <div class="flex items-baseline justify-center">
-                    <span id="bullRateDisplay" class="font-digital text-6xl sm:text-7xl font-black text-white text-glow-blue tracking-tight">0.0</span>
-                    <span class="font-digital text-2xl sm:text-3xl font-bold text-cyan-400 ml-1">%</span>
-                </div>
-            </div>
+    function addBull(type) {
+      if (state.curD + state.curS >= 3) return;
+      if (type === 'D') {
+        state.curD++;
+        playTone(880, 0.15, 'triangle');
+      } else {
+        state.curS++;
+        playTone(587.33, 0.15, 'sine');
+      }
+      saveAndRender();
+    }
 
-            <!-- 今ラウンドの3投インジケーター（ダーツスロット） -->
-            <div class="w-full bg-slate-900/90 rounded-2xl p-3 border border-slate-800/80 flex flex-col items-center">
-                <div class="w-full flex justify-between items-center mb-2 px-1">
-                    <span class="text-[10px] font-bold tracking-wider text-slate-400 uppercase">Current Round Darts</span>
-                    <span id="currentRoundScoreText" class="font-digital text-xs font-bold text-slate-300">0 / 3 HIT</span>
-                </div>
-                
-                <!-- 3つのスロット -->
-                <div class="grid grid-cols-3 gap-3 w-full">
-                    <div id="slot0" class="h-10 rounded-xl bg-slate-800/60 border border-slate-700/60 flex items-center justify-center transition-all duration-200">
-                        <i class="fa-solid fa-bullseye text-slate-600 text-lg"></i>
-                    </div>
-                    <div id="slot1" class="h-10 rounded-xl bg-slate-800/60 border border-slate-700/60 flex items-center justify-center transition-all duration-200">
-                        <i class="fa-solid fa-bullseye text-slate-600 text-lg"></i>
-                    </div>
-                    <div id="slot2" class="h-10 rounded-xl bg-slate-800/60 border border-slate-700/60 flex items-center justify-center transition-all duration-200">
-                        <i class="fa-solid fa-bullseye text-slate-600 text-lg"></i>
-                    </div>
-                </div>
+    function removeBull(type) {
+      if (type === 'D' && state.curD > 0) state.curD--;
+      if (type === 'S' && state.curS > 0) state.curS--;
+      playTone(300, 0.1, 'sine');
+      saveAndRender();
+    }
 
-                <!-- 累計内訳（D-Bull / S-Bull） -->
-                <div class="w-full flex justify-around mt-2.5 pt-2 border-t border-slate-800/60 text-xs">
-                    <div class="flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-neonRed"></span>
-                        <span class="text-slate-400">D-BULL:</span>
-                        <span id="totalDBullDisplay" class="font-digital font-bold text-white">0</span>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-neonBlue"></span>
-                        <span class="text-slate-400">S-BULL:</span>
-                        <span id="totalSBullDisplay" class="font-digital font-bold text-white">0</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </main>
+    function nextRound() {
+      historyStack.push(JSON.stringify(state));
+      if (historyStack.length > 20) historyStack.shift();
 
-    <!-- ==========================================
-         下部エリア：操作コントローラー（親指操作最適化）
-    =========================================== -->
-    <footer class="flex flex-col gap-2.5 shrink-0 pb-1">
-        
-        <!-- D-BULL & S-BULL カウントボタン行 -->
-        <div class="grid grid-cols-2 gap-3">
-            
-            <!-- D-BULL (インナーブル / 50点) コントローラー -->
-            <div class="relative flex flex-col bg-dartsCard border-2 border-neonRed/60 rounded-2xl overflow-hidden glow-red">
-                <!-- メイン +1 タップ領域 -->
-                <button id="addDBullBtn" class="btn-press relative overflow-hidden flex-1 py-4 sm:py-5 px-3 flex flex-col items-center justify-center bg-gradient-to-b from-rose-500/20 to-rose-950/40 active:bg-rose-500/30">
-                    <div class="flex items-center gap-1.5 mb-0.5">
-                        <span class="w-2.5 h-2.5 rounded-full bg-neonRed shadow-[0_0_8px_#ff2a5f]"></span>
-                        <span class="font-digital text-base sm:text-lg font-black tracking-wider text-white">D-BULL</span>
-                    </div>
-                    <span class="text-[10px] font-bold text-rose-300/80 mb-1">INNER (50)</span>
-                    <div class="flex items-center gap-2 mt-0.5">
-                        <span class="px-2 py-0.5 rounded bg-neonRed/20 border border-neonRed/40 text-neonRed font-digital text-xs font-bold">+1</span>
-                        <span id="roundDBullCount" class="font-digital text-2xl font-black text-white">0</span>
-                    </div>
-                </button>
-                <!-- 修正用マイナスボタン -->
-                <button id="subDBullBtn" class="btn-press h-10 bg-slate-900/95 hover:bg-slate-800 border-t border-rose-500/30 text-rose-400 font-bold text-sm flex items-center justify-center gap-1 active:bg-rose-950" aria-label="D-Bullを1減らす">
-                    <i class="fa-solid fa-minus text-xs"></i>
-                    <span class="text-xs font-digital">1 修正</span>
-                </button>
-            </div>
+      const hits = state.curD + state.curS;
+      if (hits === 3) {
+        state.hat++;
+        flashAward('cardHat', 'flash-hat');
+        playTone(1046.5, 0.35, 'triangle');
+      } else if (hits === 2) {
+        state.low++;
+        flashAward('cardLow', 'flash-low');
+        playTone(783.99, 0.25, 'triangle');
+      } else if (hits === 1) {
+        state.nice++;
+        flashAward('cardNice', 'flash-nice');
+        playTone(659.25, 0.2, 'sine');
+      } else {
+        playTone(220, 0.12, 'sine');
+      }
 
-            <!-- S-BULL (アウターブル / 25点or50点) コントローラー -->
-            <div class="relative flex flex-col bg-dartsCard border-2 border-neonBlue/60 rounded-2xl overflow-hidden glow-blue">
-                <!-- メイン +1 タップ領域 -->
-                <button id="addSBullBtn" class="btn-press relative overflow-hidden flex-1 py-4 sm:py-5 px-3 flex flex-col items-center justify-center bg-gradient-to-b from-cyan-500/20 to-cyan-950/40 active:bg-cyan-500/30">
-                    <div class="flex items-center gap-1.5 mb-0.5">
-                        <span class="w-2.5 h-2.5 rounded-full bg-neonBlue shadow-[0_0_8px_#00e5ff]"></span>
-                        <span class="font-digital text-base sm:text-lg font-black tracking-wider text-white">S-BULL</span>
-                    </div>
-                    <span class="text-[10px] font-bold text-cyan-300/80 mb-1">OUTER (BULL)</span>
-                    <div class="flex items-center gap-2 mt-0.5">
-                        <span class="px-2 py-0.5 rounded bg-neonBlue/20 border border-neonBlue/40 text-neonBlue font-digital text-xs font-bold">+1</span>
-                        <span id="roundSBullCount" class="font-digital text-2xl font-black text-white">0</span>
-                    </div>
-                </button>
-                <!-- 修正用マイナスボタン -->
-                <button id="subSBullBtn" class="btn-press h-10 bg-slate-900/95 hover:bg-slate-800 border-t border-cyan-500/30 text-cyan-400 font-bold text-sm flex items-center justify-center gap-1 active:bg-cyan-950" aria-label="S-Bullを1減らす">
-                    <i class="fa-solid fa-minus text-xs"></i>
-                    <span class="text-xs font-digital">1 修正</span>
-                </button>
-            </div>
+      // 過去ラウンド履歴に追加（直近8ラウンド分を保持）
+      state.recentRounds.push(hits);
+      if (state.recentRounds.length > 8) {
+        state.recentRounds.shift();
+      }
 
-        </div>
+      state.pastD += state.curD;
+      state.pastS += state.curS;
+      state.curD = 0;
+      state.curS = 0;
+      state.round++;
+      saveAndRender();
+    }
 
-        <!-- ラウンド切り替えボタン (NEXT ROUND) -->
-        <button id="nextRoundBtn" class="btn-press relative overflow-hidden w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-500 text-slate-950 font-black tracking-wider shadow-lg glow-green flex items-center justify-center gap-3">
-            <span class="font-digital text-lg sm:text-xl tracking-widest">NEXT ROUND</span>
-            <i class="fa-solid fa-angles-right text-lg"></i>
-        </button>
+    function undoRound() {
+      if (historyStack.length === 0) return;
+      state = JSON.parse(historyStack.pop());
+      saveAndRender();
+    }
 
-    </footer>
+    function toggleSound() {
+      state.sound = !state.sound;
+      saveAndRender();
+    }
 
-    <!-- ==========================================
-         JavaScript ロジック & Web Audio API
-    =========================================== -->
-    <script>
-        /**
-         * サウンドエフェクト管理クラス (Web Audio API)
-         * 外部音声ファイル不要で電子ダーツマシンのようなシンセ音を生成
-         */
-        class SoundEngine {
-            constructor() {
-                this.ctx = null;
-                this.muted = false;
-            }
+    function resetAll() {
+      if (!confirm('すべてのカウントと履歴をリセットしますか？')) return;
+      historyStack = [];
+      state = { round: 1, curD: 0, curS: 0, pastD: 0, pastS: 0, hat: 0, low: 0, nice: 0, sound: state.sound, recentRounds: [] };
+      saveAndRender();
+    }
 
-            init() {
-                if (!this.ctx) {
-                    const AudioContext = window.AudioContext || window.webkitAudioContext;
-                    this.ctx = new AudioContext();
-                }
-                if (this.ctx.state === 'suspended') {
-                    this.ctx.resume();
-                }
-            }
+    function flashAward(id, cls) {
+      const el = document.getElementById(id);
+      el.classList.add(cls);
+      setTimeout(() => el.classList.remove(cls), 700);
+    }
 
-            playTone(freq, type, duration, startTime = 0, vol = 0.2) {
-                if (this.muted) return;
-                this.init();
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(freq, this.ctx.currentTime + startTime);
-                
-                gain.gain.setValueAtTime(vol, this.ctx.currentTime + startTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + startTime + duration);
-                
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                
-                osc.start(this.ctx.currentTime + startTime);
-                osc.stop(this.ctx.currentTime + startTime + duration);
-            }
+    function saveAndRender() {
+      localStorage.setItem('darts_bull_v3', JSON.stringify(state));
+      document.getElementById('hatCount').textContent = state.hat;
+      document.getElementById('lowCount').textContent = state.low;
+      document.getElementById('niceCount').textContent = state.nice;
+      document.getElementById('roundNum').textContent = state.round;
+      document.getElementById('curD').textContent = state.curD;
+      document.getElementById('curS').textContent = state.curS;
+      document.getElementById('soundBtn').textContent = state.sound ? '🔊 ON' : '🔇 OFF';
 
-            // D-Bull ヒット音（重厚で高揚感のあるダブルトーン）
-            playDBull() {
-                this.playTone(587.33, 'triangle', 0.12, 0, 0.25); // D5
-                this.playTone(880.00, 'sine', 0.25, 0.05, 0.3);    // A5
-            }
+      const totalBull = state.pastD + state.pastS + state.curD + state.curS;
+      const totalDarts = state.round * 3;
+      const rateRatio = totalDarts > 0 ? (totalBull / totalDarts) : 0;
+      const ratePercent = rateRatio * 100;
 
-            // S-Bull ヒット音（軽快な電子ヒット音）
-            playSBull() {
-                this.playTone(523.25, 'sine', 0.18, 0, 0.25);     // C5
-                this.playTone(659.25, 'triangle', 0.18, 0.04, 0.18); // E5
-            }
+      document.getElementById('totalBull').textContent = totalBull;
+      document.getElementById('totalDarts').textContent = totalDarts;
+      document.getElementById('bullRate').textContent = ratePercent.toFixed(1) + '%';
 
-            // マイナス修正音
-            playCancel() {
-                this.playTone(300, 'sawtooth', 0.12, 0, 0.12);
-                this.playTone(220, 'sawtooth', 0.15, 0.06, 0.12);
-            }
+      // カウントアップ目安点数
+      const cuScore = estimateCountUp(rateRatio);
+      document.getElementById('cuEstimate').textContent = '約 ' + cuScore + ' 点';
 
-            // 通常のラウンド切り替え音（0 Bull時）
-            playNextRound() {
-                this.playTone(440, 'sine', 0.1, 0, 0.15);
-                this.playTone(554.37, 'sine', 0.15, 0.07, 0.15);
-            }
+      // レーティング＆フライト更新
+      const ratingInfo = getRatingInfo(ratePercent);
+      const badge = document.getElementById('flightBadge');
+      badge.textContent = ratingInfo.flight + ' FLIGHT';
+      badge.className = 'flight-badge ' + ratingInfo.cls;
+      document.getElementById('rtDisplay').textContent = 'Rt.' + ratingInfo.rt;
 
-            // アワード達成ファンファーレ
-            playAward(level) {
-                if (level === 1) { // NICE ONE
-                    this.playTone(523.25, 'triangle', 0.15, 0, 0.25);
-                    this.playTone(659.25, 'triangle', 0.25, 0.1, 0.25);
-                } else if (level === 2) { // LOW TON
-                    this.playTone(523.25, 'triangle', 0.12, 0, 0.25);
-                    this.playTone(659.25, 'triangle', 0.12, 0.09, 0.25);
-                    this.playTone(783.99, 'triangle', 0.3, 0.18, 0.3);
-                } else if (level === 3) { // HAT TRICK!
-                    const notes = [523.25, 659.25, 783.99, 1046.50];
-                    notes.forEach((freq, i) => {
-                        this.playTone(freq, 'sawtooth', 0.15, i * 0.08, 0.2);
-                        this.playTone(freq, 'sine', 0.35, i * 0.08, 0.25);
-                    });
-                }
-            }
+      // 今ラウンドの3投スロット
+      for (let i = 0; i < 3; i++) {
+        const slot = document.getElementById('slot' + i);
+        slot.className = 'slot';
+        if (i < state.curD) slot.classList.add('dbull');
+        else if (i < state.curD + state.curS) slot.classList.add('sbull');
+      }
+
+      // 過去8ラウンドの履歴バー描画
+      const barsContainer = document.getElementById('historyBars');
+      barsContainer.innerHTML = '';
+      for (let i = 0; i < 8; i++) {
+        const col = document.createElement('div');
+        col.className = 'h-col';
+
+        const barBg = document.createElement('div');
+        barBg.className = 'h-bar-bg';
+
+        const barFill = document.createElement('div');
+        const numLabel = document.createElement('div');
+
+        if (i < state.recentRounds.length) {
+          const val = state.recentRounds[i];
+          barFill.className = 'h-bar-fill h-fill-' + val;
+          numLabel.className = 'h-num';
+          numLabel.textContent = val;
+        } else {
+          barFill.className = 'h-bar-fill h-fill-0';
+          numLabel.className = 'h-num h-empty';
+          numLabel.textContent = '-';
         }
 
-        const sound = new SoundEngine();
+        barBg.appendChild(barFill);
+        col.appendChild(barBg);
+        col.appendChild(numLabel);
+        barsContainer.appendChild(col);
+      }
+    }
 
-        /**
-         * アプリケーション状態管理
-         */
-        const STORAGE_KEY = 'darts_bull_practice_v1';
-
-        const defaultState = {
-            round: 1,               // 現在のラウンド（1始まり）
-            currentDarts: [],       // 今ラウンドのヒット履歴 ['D', 'S', 'D'] 最大3つ
-            pastDBulls: 0,          // 完了したラウンドまでの累計D-Bull数
-            pastSBulls: 0,          // 完了したラウンドまでの累計S-Bull数
-            hatTrick: 0,            // Hat Trick回数 (3 Bulls)
-            lowTon: 0,              // Low Ton回数 (2 Bulls)
-            niceOne: 0,             // Nice One回数 (1 Bull)
-            history: []             // Undo用の過去ラウンド履歴スタック
-        };
-
-        let state = loadState();
-
-        function loadState() {
-            try {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) {
-                    return { ...defaultState, ...JSON.parse(saved) };
-                }
-            } catch (e) {
-                console.error('Failed to load state:', e);
-            }
-            return JSON.parse(JSON.stringify(defaultState));
-        }
-
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            } catch (e) {
-                console.error('Failed to save state:', e);
-            }
-        }
-
-        /**
-         * UI要素の取得
-         */
-        const els = {
-            hatTrickCount: document.getElementById('hatTrickCount'),
-            lowTonCount: document.getElementById('lowTonCount'),
-            niceOneCount: document.getElementById('niceOneCount'),
-            cardHatTrick: document.getElementById('cardHatTrick'),
-            cardLowTon: document.getElementById('cardLowTon'),
-            cardNiceOne: document.getElementById('cardNiceOne'),
-            roundDisplay: document.getElementById('roundDisplay'),
-            bullRateDisplay: document.getElementById('bullRateDisplay'),
-            totalBullsDisplay: document.getElementById('totalBullsDisplay'),
-            totalDartsDisplay: document.getElementById('totalDartsDisplay'),
-            totalDBullDisplay: document.getElementById('totalDBullDisplay'),
-            totalSBullDisplay: document.getElementById('totalSBullDisplay'),
-            currentRoundScoreText: document.getElementById('currentRoundScoreText'),
-            slots: [
-                document.getElementById('slot0'),
-                document.getElementById('slot1'),
-                document.getElementById('slot2')
-            ],
-            roundDBullCount: document.getElementById('roundDBullCount'),
-            roundSBullCount: document.getElementById('roundSBullCount'),
-            addDBullBtn: document.getElementById('addDBullBtn'),
-            subDBullBtn: document.getElementById('subDBullBtn'),
-            addSBullBtn: document.getElementById('addSBullBtn'),
-            subSBullBtn: document.getElementById('subSBullBtn'),
-            nextRoundBtn: document.getElementById('nextRoundBtn'),
-            undoBtn: document.getElementById('undoBtn'),
-            soundToggleBtn: document.getElementById('soundToggleBtn'),
-            soundIcon: document.getElementById('soundIcon'),
-            openResetBtn: document.getElementById('openResetBtn'),
-            resetModal: document.getElementById('resetModal'),
-            cancelResetBtn: document.getElementById('cancelResetBtn'),
-            confirmResetBtn: document.getElementById('confirmResetBtn'),
-            awardOverlay: document.getElementById('awardOverlay'),
-            awardBanner: document.getElementById('awardBanner'),
-            awardTitle: document.getElementById('awardTitle'),
-            awardSub: document.getElementById('awardSub'),
-            toast: document.getElementById('toast')
-        };
-
-        /**
-         * 画面描画更新関数
-         */
-        function render() {
-            // 今ラウンドのD-Bull, S-Bull数
-            const curD = state.currentDarts.filter(x => x === 'D').length;
-            const curS = state.currentDarts.filter(x => x === 'S').length;
-            const curTotal = state.currentDarts.length;
-
-            // 累計D-Bull, S-Bull, 総Bull数
-            const totalDBulls = state.pastDBulls + curD;
-            const totalSBulls = state.pastSBulls + curS;
-            const totalBulls = totalDBulls + totalSBulls;
-
-            // 総投擲数の計算
-            // 完了したラウンド数 × 3 + 3（現在進行中のラウンドも1ラウンド3本として分母に含めることで、リアルタイムに確率が推移）
-            const totalDarts = state.round * 3;
-            const bullRate = totalDarts > 0 ? ((totalBulls / totalDarts) * 100).toFixed(1) : '0.0';
-
-            // アワード表示更新
-            els.hatTrickCount.textContent = state.hatTrick;
-            els.lowTonCount.textContent = state.lowTon;
-            els.niceOneCount.textContent = state.niceOne;
-
-            // メインスタッツ更新
-            els.roundDisplay.textContent = state.round;
-            els.bullRateDisplay.textContent = bullRate;
-            els.totalBullsDisplay.textContent = totalBulls;
-            els.totalDartsDisplay.textContent = totalDarts;
-            els.totalDBullDisplay.textContent = totalDBulls;
-            els.totalSBullDisplay.textContent = totalSBulls;
-
-            // 今ラウンドのボタン内カウント更新
-            els.roundDBullCount.textContent = curD;
-            els.roundSBullCount.textContent = curS;
-            els.currentRoundScoreText.textContent = `${curTotal} / 3 HIT`;
-
-            // 3投スロットインジケーター更新
-            els.slots.forEach((slot, idx) => {
-                const dartType = state.currentDarts[idx];
-                if (dartType === 'D') {
-                    slot.className = 'h-10 rounded-xl bg-rose-500/25 border border-neonRed glow-red flex items-center justify-center gap-1.5 transition-all duration-200 scale-105';
-                    slot.innerHTML = `<i class="fa-solid fa-bullseye text-neonRed text-sm"></i><span class="font-digital text-xs font-bold text-white">D-BULL</span>`;
-                } else if (dartType === 'S') {
-                    slot.className = 'h-10 rounded-xl bg-cyan-500/25 border border-neonBlue glow-blue flex items-center justify-center gap-1.5 transition-all duration-200 scale-105';
-                    slot.innerHTML = `<i class="fa-solid fa-bullseye text-neonBlue text-sm"></i><span class="font-digital text-xs font-bold text-white">S-BULL</span>`;
-                } else {
-                    slot.className = 'h-10 rounded-xl bg-slate-800/60 border border-slate-700/60 flex items-center justify-center transition-all duration-200';
-                    slot.innerHTML = `<i class="fa-solid fa-bullseye text-slate-600 text-base"></i>`;
-                }
-            });
-
-            // Undoボタンの有効/無効制御
-            els.undoBtn.disabled = state.history.length === 0;
-        }
-
-        /**
-         * アワード達成時のリッチ演出
-         */
-        function triggerAwardAnimation(bullCount) {
-            // カードのハイライトリセット
-            [els.cardHatTrick, els.cardLowTon, els.cardNiceOne].forEach(c => {
-                c.classList.remove('ring-2', 'ring-amber-400', 'ring-cyan-400', 'ring-emerald-400', 'scale-105');
-            });
-
-            if (bullCount === 0) return;
-
-            let title = '';
-            let sub = '';
-            let colorClass = '';
-            let targetCard = null;
-
-            if (bullCount === 3) {
-                title = 'HAT TRICK!';
-                sub = '3 IN THE BLACK';
-                colorClass = 'border-amber-400 text-amber-400 glow-gold text-glow-gold';
-                targetCard = els.cardHatTrick;
-                targetCard.classList.add('ring-2', 'ring-amber-400', 'scale-105');
-            } else if (bullCount === 2) {
-                title = 'LOW TON!';
-                sub = '2 BULLS HIT';
-                colorClass = 'border-cyan-400 text-cyan-400 glow-blue text-glow-blue';
-                targetCard = els.cardLowTon;
-                targetCard.classList.add('ring-2', 'ring-cyan-400', 'scale-105');
-            } else if (bullCount === 1) {
-                title = 'NICE ONE!';
-                sub = '1 BULL HIT';
-                colorClass = 'border-emerald-400 text-emerald-400 glow-green';
-                targetCard = els.cardNiceOne;
-                targetCard.classList.add('ring-2', 'ring-emerald-400', 'scale-105');
-            }
-
-            els.awardTitle.textContent = title;
-            els.awardSub.textContent = sub;
-            els.awardBanner.className = `py-5 px-6 rounded-2xl border-2 backdrop-blur-md bg-slate-900/95 shadow-2xl ${colorClass}`;
-
-            // アニメーション再トリガー
-            els.awardOverlay.classList.remove('hidden', 'animate-award');
-            void els.awardOverlay.offsetWidth; // リフロー強制
-            els.awardOverlay.classList.add('animate-award');
-        }
-
-        /**
-         * リップルエフェクト生成
-         */
-        function createRipple(event, button) {
-            const circle = document.createElement('span');
-            const diameter = Math.max(button.clientWidth, button.clientHeight);
-            const radius = diameter / 2;
-            const rect = button.getBoundingClientRect();
-
-            const clientX = event.touches ? event.touches[0].clientX : event.clientX;
-            const clientY = event.touches ? event.touches[0].clientY : event.clientY;
-
-            circle.style.width = circle.style.height = `${diameter}px`;
-            circle.style.left = `${clientX - rect.left - radius}px`;
-            circle.style.top = `${clientY - rect.top - radius}px`;
-            circle.classList.add('ripple');
-
-            const existingRipple = button.querySelector('.ripple');
-            if (existingRipple) existingRipple.remove();
-
-            button.appendChild(circle);
-        }
-
-        /**
-         * トースト表示
-         */
-        let toastTimer = null;
-        function showToast(msg) {
-            els.toast.textContent = msg;
-            els.toast.classList.remove('opacity-0');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                els.toast.classList.add('opacity-0');
-            }, 1800);
-        }
-
-        /**
-         * イベントハンドラ設定
-         */
-        // D-BULL +1
-        els.addDBullBtn.addEventListener('click', (e) => {
-            createRipple(e, els.addDBullBtn);
-            if (state.currentDarts.length >= 3) {
-                showToast('1ラウンド最大3本までです');
-                sound.playCancel();
-                return;
-            }
-            state.currentDarts.push('D');
-            sound.playDBull();
-            saveState();
-            render();
-        });
-
-        // D-BULL -1 (修正)
-        els.subDBullBtn.addEventListener('click', () => {
-            const idx = state.currentDarts.lastIndexOf('D');
-            if (idx !== -1) {
-                state.currentDarts.splice(idx, 1);
-                sound.playCancel();
-                saveState();
-                render();
-            }
-        });
-
-        // S-BULL +1
-        els.addSBullBtn.addEventListener('click', (e) => {
-            createRipple(e, els.addSBullBtn);
-            if (state.currentDarts.length >= 3) {
-                showToast('1ラウンド最大3本までです');
-                sound.playCancel();
-                return;
-            }
-            state.currentDarts.push('S');
-            sound.playSBull();
-            saveState();
-            render();
-        });
-
-        // S-BULL -1 (修正)
-        els.subSBullBtn.addEventListener('click', () => {
-            const idx = state.currentDarts.lastIndexOf('S');
-            if (idx !== -1) {
-                state.currentDarts.splice(idx, 1);
-                sound.playCancel();
-                saveState();
-                render();
-            }
-        });
-
-        // NEXT ROUND (ラウンド切り替え & アワード判定)
-        els.nextRoundBtn.addEventListener('click', (e) => {
-            createRipple(e, els.nextRoundBtn);
-
-            const curD = state.currentDarts.filter(x => x === 'D').length;
-            const curS = state.currentDarts.filter(x => x === 'S').length;
-            const roundBullTotal = curD + curS;
-
-            // Undo用に現在のスナップショットを保存（最大20ラウンド分）
-            state.history.push({
-                round: state.round,
-                currentDarts: [...state.currentDarts],
-                pastDBulls: state.pastDBulls,
-                pastSBulls: state.pastSBulls,
-                hatTrick: state.hatTrick,
-                lowTon: state.lowTon,
-                niceOne: state.niceOne
-            });
-            if (state.history.length > 20) state.history.shift();
-
-            // 合計Bull数に応じてアワード加算
-            if (roundBullTotal === 3) {
-                state.hatTrick += 1;
-                sound.playAward(3);
-            } else if (roundBullTotal === 2) {
-                state.lowTon += 1;
-                sound.playAward(2);
-            } else if (roundBullTotal === 1) {
-                state.niceOne += 1;
-                sound.playAward(1);
-            } else {
-                sound.playNextRound();
-            }
-
-            // アワード演出発火
-            triggerAwardAnimation(roundBullTotal);
-
-            // 累計に加算して次ラウンドへ
-            state.pastDBulls += curD;
-            state.pastSBulls += curS;
-            state.currentDarts = [];
-            state.round += 1;
-
-            saveState();
-            render();
-        });
-
-        // 1ラウンド戻る (Undo)
-        els.undoBtn.addEventListener('click', () => {
-            if (state.history.length === 0) return;
-            const prev = state.history.pop();
-            state.round = prev.round;
-            state.currentDarts = prev.currentDarts;
-            state.pastDBulls = prev.pastDBulls;
-            state.pastSBulls = prev.pastSBulls;
-            state.hatTrick = prev.hatTrick;
-            state.lowTon = prev.lowTon;
-            state.niceOne = prev.niceOne;
-
-            sound.playCancel();
-            showToast(`Round ${state.round} に戻しました`);
-            saveState();
-            render();
-        });
-
-        // サウンドミュート切替
-        els.soundToggleBtn.addEventListener('click', () => {
-            sound.muted = !sound.muted;
-            if (sound.muted) {
-                els.soundIcon.className = 'fa-solid fa-volume-xmark text-slate-500';
-                showToast('サウンド OFF');
-            } else {
-                els.soundIcon.className = 'fa-solid fa-volume-high text-neonBlue';
-                sound.playSBull();
-                showToast('サウンド ON');
-            }
-        });
-
-        // リセットモーダル制御
-        els.openResetBtn.addEventListener('click', () => {
-            els.resetModal.classList.remove('hidden');
-        });
-        els.cancelResetBtn.addEventListener('click', () => {
-            els.resetModal.classList.add('hidden');
-        });
-        els.confirmResetBtn.addEventListener('click', () => {
-            state = JSON.parse(JSON.stringify(defaultState));
-            saveState();
-            render();
-            els.resetModal.classList.add('hidden');
-            sound.playCancel();
-            showToast('記録をリセットしました');
-        });
-
-        // 初期描画
-        render();
-    </script>
+    saveAndRender();
+  </script>
 </body>
 </html>
